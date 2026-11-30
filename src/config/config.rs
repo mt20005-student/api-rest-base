@@ -19,6 +19,6 @@ impl AppConfig {
     }
 
     pub fn server_addr(&self) -> String {
-        format!("{}.{}", self.host, self.port)
+        format!("{}:{}", self.host, self.port)
     }
 }
