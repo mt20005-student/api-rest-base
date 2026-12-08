@@ -28,10 +28,31 @@ impl ProveedoresRepository {
         Ok(proveedor)
     }
 
-    pub async fn create(&self, nuevo_proveedor: NuevoProveedor) -> Result<Option<proveedores>, sqlx::Error>{
-        let proveedor = sqlx::<_, proveedores>(
-            
+    pub async fn create(&self, nuevo_proveedor: NuevoProveedor) -> Result<proveedores, sqlx::Error>{
+        let proveedor = sqlx::query_as::<_,proveedores>(
+           r#"
+            INSERT INTO proveedores (
+                nrc, nombre, tipo_proveedor,
+                telefono, correo, direccion, activo,
+                creado_en, actualizado_en
+            )
+            VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW())
+            RETURNING *
+            "#
         )
+        .bind(nuevo_proveedor.nrc)
+        .bind(nuevo_proveedor.nombre)
+        .bind(nuevo_proveedor.tipo_proveedor)
+        .bind(nuevo_proveedor.telefono)
+        .bind(nuevo_proveedor.correo)
+        .bind(nuevo_proveedor.activo)
+        .bind(nuevo_proveedor.creado_en)
+        .bind(nuevo_proveedor.actualizado_en)
+        .fetch_one(&self.pool)
+        .await?;
+
+
+        Ok(proveedor)
     }
 }
 

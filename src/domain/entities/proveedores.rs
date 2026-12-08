@@ -2,7 +2,8 @@ use serde::{Deserialize, Serialize};
 use sqlx::{FromRow, types::chrono::{DateTime, Utc}};
 use chrono::NaiveDate;
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow, PartialEq )]
+
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow, PartialEq)]
 pub struct proveedores{
     pub id_proveedores: i64,
     pub nrc: String,
