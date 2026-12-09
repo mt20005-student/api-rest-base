@@ -1,5 +1,5 @@
 use sqlx::{PgPool, Row};
-use crate::domain::entities::proveedores::{proveedores, NuevoProveedor, actualizar_prestamo};
+use crate::domain::entities::proveedores::{proveedores, NuevoProveedor, actualizarProveedor};
 
 
 pub struct ProveedoresRepository {
@@ -53,6 +53,15 @@ impl ProveedoresRepository {
 
 
         Ok(proveedor)
+    }
+
+    pub async fn update(&self, id_proveedor: i64, actualizar_proveedor: actualizarProveedor) -> Result<Option<proveedores>, sqlx::Error>{
+        let proveedore = sqlx::query_as::<_, proveedores>(
+            r#"
+            UPDATE proveedores SET  
+            
+            "#
+        )
     }
 }
 

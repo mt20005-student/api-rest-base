@@ -32,7 +32,7 @@ impl AppConfig {
     }
 
     pub fn server_addr(&self) -> String {
-        format!("{}:{}", self.host, self.port)
+        return format!("{}:{}", self.host, self.port);
     }
 
     pub async fn crear_pool(&self) -> Result<PgPool, Error> {

@@ -33,7 +33,7 @@ pub struct NuevoProveedor {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, PartialEq )]
-pub struct actualizar_prestamo {
+pub struct actualizarProveedor {
     pub id_proveedores: i64,
     pub nrc: String,
     pub nombre: String,
