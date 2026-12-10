@@ -17,6 +17,8 @@ impl HttpServer {
     }
 
     pub async fn run(self) -> std::io::Result<()> {
+        //verificar que la conexion a base de  datos es correcto
+        let pool_db = self.config.crear_pool();
         let app = create_router(self.state);
         let addr = self.config.server_addr();
         let listener = TcpListener::bind(&addr).await?;
