@@ -1,19 +1,23 @@
-use  thiserror::Error;
+use std::{fmt, write};
 
-#[derive(Debug, Error)]
+
+#[derive(Debug)]
 pub enum DomainError {
-
-    #[error("Recurso no encontrado: {0}")]
     NotFound(String),
-    
-    #[error("Error de validacion: {0}")]
     Validation(String),
-    
-    #[error("Conflicto: {0}")]
-    Conflicto(String),
-    
-    #[error("Error Interno: {0}")]
-    Internal(String),
-    
-    
+    Conflict(String),
+    DatabaseError(String),
 }
+
+impl fmt::Display for DomainError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            DomainError::NotFound(msg) => write!(f, "{msg}"),
+            DomainError::Validation(msg) => write!(f, "{msg}"),
+            DomainError::Conflict(msg) => write!(f, "{msg}"),
+            DomainError::DatabaseError(msg) => write!(f, "{msg}"),
+        }
+    }
+}
+
+impl std::error::Error for DomainError {}
