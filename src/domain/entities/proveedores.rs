@@ -5,7 +5,7 @@ use chrono::NaiveDate;
 
 #[derive(Debug, Clone, Serialize, Deserialize, FromRow, PartialEq)]
 pub struct proveedores{
-    pub id_proveedores: i64,
+    pub id_proveedor: i64,
     pub nrc: String,
     pub nombre: String,
     pub tipo_proveedor: String,

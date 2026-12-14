@@ -1,3 +1,5 @@
+use std::print;
+
 use async_trait::async_trait;
 use sqlx::PgPool;
 
@@ -27,28 +29,29 @@ fn map_sqlx_error(err: sqlx::Error) -> DomainError {
     }
 
     tracing::error!("Error de PostgreSQL en ProveedoresRepository: {:?}", err);
+    print!("{err}");
     DomainError::DatabaseError("Error interno al consultar la base de datos".to_string())
 }
 
 #[async_trait]
 impl ProveedorRepository for ProveedoresRepository {
     async fn get_all(&self) -> Result<Vec<proveedores>, DomainError> {
-        sqlx::query_as::<_, proveedores>("SELECT * FROM proveedores ORDER BY id_proveedores ASC")
+        sqlx::query_as::<_, proveedores>("SELECT * FROM proveedores")
             .fetch_all(&self.pool)
             .await
             .map_err(map_sqlx_error)
     }
 
     async fn get_by_id(&self, id_proveedores: i64) -> Result<Option<proveedores>, DomainError> {
-        sqlx::query_as::<_, proveedores>("SELECT * FROM proveedores WHERE id_proveedores = $1")
+        sqlx::query_as::<_, proveedores>("SELECT * FROM proveedores WHERE id_proveedor = $1")
             .bind(id_proveedores)
             .fetch_optional(&self.pool)
             .await
             .map_err(map_sqlx_error)
     }
 
-    async fn create(&self, nuevo_proveedor: NuevoProveedor) -> Result<proveedores, DomainError> {
-        sqlx::query_as::<_, proveedores>(
+    async fn create(&self, nuevo_proveedor: NuevoProveedor) -> Result<NuevoProveedor, DomainError> {
+        sqlx::query_as::<_, NuevoProveedor>(
             r#"
             INSERT INTO proveedores (
                 nrc, nombre, tipo_proveedor,
@@ -75,8 +78,8 @@ impl ProveedorRepository for ProveedoresRepository {
         &self,
         id_proveedores: i64,
         actualizar_proveedor: actualizarProveedor,
-    ) -> Result<Option<proveedores>, DomainError> {
-        sqlx::query_as::<_, proveedores>(
+    ) -> Result<Option<actualizarProveedor>, DomainError> {
+        sqlx::query_as::<_, actualizarProveedor>(
             r#"
             UPDATE proveedores
             SET

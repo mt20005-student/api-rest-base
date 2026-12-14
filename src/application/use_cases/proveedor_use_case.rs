@@ -28,7 +28,7 @@ impl ProveedorUseCase {
             })
     }
 
-    pub async fn create(&self, mut data: NuevoProveedor) -> Result<proveedores, DomainError> {
+    pub async fn create(&self, mut data: NuevoProveedor) -> Result<NuevoProveedor, DomainError> {
         data.nrc = data.nrc.trim().to_string();
         data.nombre = data.nombre.trim().to_string();
         data.tipo_proveedor = data.tipo_proveedor.trim().to_string();
@@ -54,7 +54,7 @@ impl ProveedorUseCase {
         &self,
         id_proveedores: i64,
         data: actualizarProveedor,
-    ) -> Result<proveedores, DomainError> {
+    ) -> Result<actualizarProveedor, DomainError> {
 
         if data.nrc.trim().is_empty() {
             return Err(DomainError::Validation("El NRC no puede estar vacío".into()));

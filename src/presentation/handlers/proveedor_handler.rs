@@ -33,7 +33,7 @@ pub async fn obtener_proveedor(
 pub async fn crear_proveedor(
     State(use_case): State<Arc<ProveedorUseCase>>,
     Json(payload): Json<NuevoProveedor>,
-) -> Result<(StatusCode, Json<proveedores>), DomainError> {
+) -> Result<(StatusCode, Json<NuevoProveedor>), DomainError> {
     let creado = use_case.create(payload).await?;
     Ok((StatusCode::CREATED, Json(creado)))
 }
@@ -42,7 +42,7 @@ pub async fn actualizar_proveedor(
     State(use_case): State<Arc<ProveedorUseCase>>,
     Path(id): Path<i64>,
     Json(payload): Json<actualizarProveedor>,
-) -> Result<Json<proveedores>, DomainError> {
+) -> Result<Json<actualizarProveedor>, DomainError> {
     let actualizado = use_case.update(id, payload).await?;
     Ok(Json(actualizado))
 }
