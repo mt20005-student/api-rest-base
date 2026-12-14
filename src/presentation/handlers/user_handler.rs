@@ -4,7 +4,8 @@ use uuid::Uuid;
 
 use crate::{
     domain::entities::user::User,
-    presentation::{errors::ApiError, state::AppState},
+    domain::errors::DomainError,
+    presentation::{state::AppState},
 
 };
 
@@ -34,7 +35,7 @@ impl From<User> for UserResponse {
 pub async fn create_user(
     State(state): State<AppState>,
     Json(payload): Json<CreateUserRequest>,
-) -> Result<(StatusCode, Json<UserResponse>), ApiError> {
+) -> Result<(StatusCode, Json<UserResponse>), DomainError> {
     let user = state.user_use_case.create_user(payload.name, payload.email).await?;
     Ok((StatusCode::CREATED, Json(user.into())))
 }
@@ -42,7 +43,7 @@ pub async fn create_user(
 pub async fn get_user(
     State(state): State<AppState>,
     Path(id): Path<Uuid>,
-) -> Result<Json<UserResponse>, ApiError> {
+) -> Result<Json<UserResponse>, DomainError> {
     let user = state.user_use_case.get_user(id).await?;
     Ok(Json(user.into()))
 }

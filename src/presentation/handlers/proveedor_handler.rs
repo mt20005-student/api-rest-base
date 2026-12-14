@@ -11,6 +11,7 @@ use crate::{
         entities::proveedores::{actualizarProveedor, proveedores, NuevoProveedor},
         errors::DomainError,
     },
+    presentation::state::AppState,
 };
 
 #[axum::debug_handler(state = AppState)]

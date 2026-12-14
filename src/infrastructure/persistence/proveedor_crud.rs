@@ -20,7 +20,7 @@ impl ProveedoresRepository {
 fn map_sqlx_error(err: sqlx::Error) -> DomainError {
     if let sqlx::Error::Database(db_err) = &err {
         if db_err.code().as_deref() == Some("23505") {
-            return DomainError::Conflict(
+            return DomainError::Conflicto(
                 "Ya existe un proveedor registrado con ese NRC".to_string(),
             );
         }

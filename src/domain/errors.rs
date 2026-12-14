@@ -5,8 +5,9 @@ use std::{fmt, write};
 pub enum DomainError {
     NotFound(String),
     Validation(String),
-    Conflict(String),
+    Conflicto(String),
     DatabaseError(String),
+
 }
 
 impl fmt::Display for DomainError {
@@ -14,8 +15,9 @@ impl fmt::Display for DomainError {
         match self {
             DomainError::NotFound(msg) => write!(f, "{msg}"),
             DomainError::Validation(msg) => write!(f, "{msg}"),
-            DomainError::Conflict(msg) => write!(f, "{msg}"),
+            DomainError::Conflicto(msg) => write!(f, "{msg}"),
             DomainError::DatabaseError(msg) => write!(f, "{msg}"),
+            //DomainError::Internal(msg) => write!(f, "{msg}")
         }
     }
 }

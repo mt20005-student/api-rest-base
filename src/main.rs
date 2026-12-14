@@ -6,15 +6,13 @@ mod presentation;
 
 use std::sync::Arc;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
-
+use crate::infrastructure::persistence::proveedor_crud::ProveedoresRepository;
 use crate::{
     application::
         {   use_cases::user_use_case::UserUseCase, 
             use_cases::proveedor_use_case::ProveedorUseCase
         }, 
-
     config::config::AppConfig, 
-    domain::repositories::proveedores_repository::ProveedoresRepository, 
     infrastructure::persistence::in_memory_user_repo::InMemoryUserRepository, 
     presentation::{server::HttpServer, state::AppState},
 };
