@@ -91,7 +91,7 @@ impl ProveedorRepository for ProveedoresRepository {
                 direccion = COALESCE($6, direccion),
                 activo = COALESCE($7, activo),
                 actualizado_en = NOW()
-            WHERE id_proveedores = $8
+            WHERE id_proveedor = $8
             RETURNING *
             "#,
         )
@@ -109,7 +109,7 @@ impl ProveedorRepository for ProveedoresRepository {
     }
 
     async fn delete(&self, id_proveedores: i64) -> Result<bool, DomainError> {
-        let resultado = sqlx::query("DELETE FROM proveedores WHERE id_proveedores = $1")
+        let resultado = sqlx::query("DELETE FROM proveedores WHERE id_proveedor = $1")
             .bind(id_proveedores)
             .execute(&self.pool)
             .await
@@ -123,7 +123,7 @@ impl ProveedorRepository for ProveedoresRepository {
             r#"
             UPDATE proveedores
             SET activo = false, actualizado_en = NOW()
-            WHERE id_proveedores = $1
+            WHERE id_proveedor = $1
             RETURNING *
             "#,
         )
