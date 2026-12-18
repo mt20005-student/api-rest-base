@@ -16,5 +16,6 @@ pub trait CompraRepository: Send + Sync {
         actualizar_compra: ActualizarCompra,        
     ) -> Result<Option<ActualizarCompra>, DomainError>;
     async fn delete(&self, id_compra: i64) -> Result<bool, DomainError>; 
+    //no se aplica compras no se pueden ocultar
    // async fn soft_delete(&self, id_compra: i64) -> Result<Option<Compras>, DomainError>;   
 }
