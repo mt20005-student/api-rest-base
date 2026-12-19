@@ -6,14 +6,17 @@ mod presentation;
 
 use std::sync::Arc;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
-use crate::infrastructure::persistence::proveedor_crud::ProveedoresRepository;
 use crate::{
+    
     application::
         {   use_cases::user_use_case::UserUseCase, 
-            use_cases::proveedor_use_case::ProveedorUseCase
+            use_cases::proveedor_use_case::ProveedorUseCase,
+            use_cases::compra_use_case::CompraUseCase,
         }, 
     config::config::AppConfig, 
-    infrastructure::persistence::in_memory_user_repo::InMemoryUserRepository, 
+    infrastructure::persistence::in_memory_user_repo::InMemoryUserRepository,
+    infrastructure::persistence::proveedor_crud::ProveedoresRepository,
+    infrastructure::persistence::compra_crud::ComprasRepository,
     presentation::{server::HttpServer, state::AppState},
 };
 
@@ -37,16 +40,20 @@ async fn main() -> std::io::Result<()> {
     //cada repositorio recibe un clon barato del mismo pool
     let user_repo = Arc::new(InMemoryUserRepository::default());
     let proveedores_repo = Arc::new(ProveedoresRepository::new(pool_db.clone()));
+    let compra_repo = Arc::new(ComprasRepository::new(pool_db.clone()));
+
 
 
     // 2. Aplicación (Casos de uso)
     let user_use_case = Arc::new(UserUseCase::new(user_repo));
     let proveedor_use_case = Arc::new(ProveedorUseCase::new(proveedores_repo));
+    let compra_use_case=Arc::new(CompraUseCase::new(compra_repo));
 
     // 3. Presentación (Estado y Servidor)
     let state = AppState { 
         user_use_case,
-        proveedor_use_case, 
+        proveedor_use_case,
+        compra_use_case, 
     };
     let server = HttpServer::new(config, state);
 

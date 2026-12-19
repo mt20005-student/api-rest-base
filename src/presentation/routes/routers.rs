@@ -6,7 +6,7 @@ use serde_json::json;
 use tower_http::{cors::CorsLayer, trace::TraceLayer};
 
 use crate::presentation::{
-    handlers::{proveedor_handler, user_handler},
+    handlers::{proveedor_handler, user_handler, compra_handler},
     state::AppState,
 };
 
@@ -27,9 +27,22 @@ pub fn create_router(state: AppState) -> Router {
                 .patch(proveedor_handler::actualizar_proveedor),
         );
 
+    let compra_routes = Router::new()
+        .route(
+            "/", 
+            get(compra_handler::listar_compras)
+            .post(compra_handler::crear_compra),
+        )
+        .route(
+            "/{i}",
+            get(compra_handler::obtener_compra) 
+            .patch(compra_handler::actualizar_compra),
+        );
+
     let api_v1 = Router::new()
         .nest("/users", user_routes)
-        .nest("/proveedores", proveedor_routes);
+        .nest("/proveedores", proveedor_routes)
+        .nest("/compras", compra_routes);
 
     Router::new()
         .route("/health", get(|| async { Json(json!({"status": "ok"})) }))
