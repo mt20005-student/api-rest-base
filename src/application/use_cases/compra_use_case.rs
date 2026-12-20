@@ -39,7 +39,7 @@ impl CompraUseCase {
 
         //normalización
         data.numero_ccf = data.numero_ccf.trim().to_string();
-        data.fecha_compra = data.fecha_compra.to_utc();
+        //data.fecha_compra = data.fecha_compra.to_utc();
         data.tipo_proveedor = data.tipo_proveedor.trim().to_uppercase();
         data.observaciones = data
             .observaciones
@@ -61,9 +61,9 @@ impl CompraUseCase {
 
         //validar fecha compra
         let hoy = Utc::now().date_naive();
-        let fecha_compra = data.fecha_compra.date_naive();
+       
 
-        if fecha_compra > hoy {
+        if data.fecha_compra > hoy {
             return Err(DomainError::Validation(
                 "La fecha de compra no puede ser futura".into()
             ));

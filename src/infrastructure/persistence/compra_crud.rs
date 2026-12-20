@@ -83,12 +83,12 @@ impl CompraRepository for ComprasRepository{
             r#"
             UPDATE compras
             SET
-                numero_ccf = COALESCE($1, ccf),
+                numero_ccf = COALESCE($1, numero_ccf),
                 fecha_compra = COALESCE($2, fecha_compra),
                 proveedor_id = COALESCE($3, proveedor_id),
                 tipo_proveedor = COALESCE($4, tipo_proveedor),
                 observaciones = COALESCE($5, observaciones),
-                total_compra = COALESCE($6, total_compra),
+                total_compra = COALESCE($6, total_compra)
             WHERE id_compra = $7
             RETURNING *
             "#,
