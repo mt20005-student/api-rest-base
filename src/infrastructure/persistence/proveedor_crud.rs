@@ -54,7 +54,7 @@ impl ProveedorRepository for ProveedoresRepository {
         sqlx::query_as::<_, NuevoProveedor>(
             r#"
             INSERT INTO proveedores (
-                nrc, nombre, tipo_proveedor,
+                nrc, nombre, tipo_proveedor_id,
                 telefono, correo, direccion, activo,
                 creado_en, actualizado_en
             )
@@ -64,7 +64,7 @@ impl ProveedorRepository for ProveedoresRepository {
         )
         .bind(nuevo_proveedor.nrc)
         .bind(nuevo_proveedor.nombre)
-        .bind(nuevo_proveedor.tipo_proveedor)
+        .bind(nuevo_proveedor.tipo_proveedor_id)
         .bind(nuevo_proveedor.telefono)
         .bind(nuevo_proveedor.correo)
         .bind(nuevo_proveedor.direccion)
@@ -85,7 +85,7 @@ impl ProveedorRepository for ProveedoresRepository {
             SET
                 nrc = COALESCE($1, nrc),
                 nombre = COALESCE($2, nombre),
-                tipo_proveedor = COALESCE($3, tipo_proveedor),
+                tipo_proveedor_id = COALESCE($3, tipo_proveedor_id),
                 telefono = COALESCE($4, telefono),
                 correo = COALESCE($5, correo),
                 direccion = COALESCE($6, direccion),
@@ -97,7 +97,7 @@ impl ProveedorRepository for ProveedoresRepository {
         )
         .bind(actualizar_proveedor.nrc)
         .bind(actualizar_proveedor.nombre)
-        .bind(actualizar_proveedor.tipo_proveedor)
+        .bind(actualizar_proveedor.tipo_proveedor_id)
         .bind(actualizar_proveedor.telefono)
         .bind(actualizar_proveedor.correo)
         .bind(actualizar_proveedor.direccion)

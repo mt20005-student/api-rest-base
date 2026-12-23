@@ -12,11 +12,13 @@ use crate::{
         {   use_cases::user_use_case::UserUseCase, 
             use_cases::proveedor_use_case::ProveedorUseCase,
             use_cases::compra_use_case::CompraUseCase,
+            use_cases::tipos_proveedor_use_case::TipoProveedorCase,
         }, 
     config::config::AppConfig, 
     infrastructure::persistence::in_memory_user_repo::InMemoryUserRepository,
     infrastructure::persistence::proveedor_crud::ProveedoresRepository,
     infrastructure::persistence::compra_crud::ComprasRepository,
+    infrastructure::persistence::tipo_proveedor_crud::TiposProveedorRepository,
     presentation::{server::HttpServer, state::AppState},
 };
 
@@ -41,6 +43,7 @@ async fn main() -> std::io::Result<()> {
     let user_repo = Arc::new(InMemoryUserRepository::default());
     let proveedores_repo = Arc::new(ProveedoresRepository::new(pool_db.clone()));
     let compra_repo = Arc::new(ComprasRepository::new(pool_db.clone()));
+    let tipo_proveedor_repo= Arc::new(TiposProveedorRepository::new(pool_db.clone()));
 
 
 
@@ -48,12 +51,14 @@ async fn main() -> std::io::Result<()> {
     let user_use_case = Arc::new(UserUseCase::new(user_repo));
     let proveedor_use_case = Arc::new(ProveedorUseCase::new(proveedores_repo));
     let compra_use_case=Arc::new(CompraUseCase::new(compra_repo));
+    let tipo_proveedor_use_case = Arc::new(TipoProveedorCase::new(tipo_proveedor_repo));
 
     // 3. Presentación (Estado y Servidor)
     let state = AppState { 
         user_use_case,
         proveedor_use_case,
-        compra_use_case, 
+        compra_use_case,
+        tipo_proveedor_use_case, 
     };
     let server = HttpServer::new(config, state);
 

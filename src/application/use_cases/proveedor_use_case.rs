@@ -31,8 +31,7 @@ impl ProveedorUseCase {
     pub async fn create(&self, mut data: NuevoProveedor) -> Result<NuevoProveedor, DomainError> {
         data.nrc = data.nrc.trim().to_string();
         data.nombre = data.nombre.trim().to_string();
-        data.tipo_proveedor = data.tipo_proveedor.trim().to_string();
-
+    
         if data.nrc.is_empty() {
             return Err(DomainError::Validation("El NRC es obligatorio".into()));
         }
@@ -41,9 +40,10 @@ impl ProveedorUseCase {
                 "El nombre del proveedor es obligatorio".into(),
             ));
         }
-        if data.tipo_proveedor.is_empty() {
+        //validamos id de tipo de proveedor
+        if data.tipo_proveedor_id <= 0 {
             return Err(DomainError::Validation(
-                "El tipo de proveedor es obligatorio".into(),
+                "El id del tipo de proveedor debe de ser un número positivo".into()
             ));
         }
 
