@@ -71,6 +71,6 @@ impl EstadoServicioUseCase {
         self.repository
             .soft_delete(id)
             .await?
-            .ok_or_else(|| DomainError::NotFound(format!("Estado de servicio con id {id} no encontrado")));
+            .ok_or_else(|| DomainError::NotFound(format!("Estado de servicio con id {id} no encontrado")))
     }
 }
