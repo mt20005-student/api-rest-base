@@ -1,0 +1,133 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-brass: var(--brass);
+  --color-brass-foreground: var(--brass-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+:root {
+  --radius: 0.625rem;
+
+  --background: oklch(0.968 0.006 95);
+  --foreground: oklch(0.235 0.02 165);
+  --card: oklch(0.992 0.003 95);
+  --card-foreground: oklch(0.235 0.02 165);
+  --popover: oklch(0.995 0.002 95);
+  --popover-foreground: oklch(0.235 0.02 165);
+  --primary: oklch(0.305 0.045 166);
+  --primary-foreground: oklch(0.972 0.006 95);
+  --secondary: oklch(0.935 0.008 95);
+  --secondary-foreground: oklch(0.29 0.03 165);
+  --muted: oklch(0.942 0.007 95);
+  --muted-foreground: oklch(0.49 0.016 150);
+  --accent: oklch(0.915 0.026 85);
+  --accent-foreground: oklch(0.31 0.035 82);
+  --destructive: oklch(0.52 0.17 28);
+  --destructive-foreground: oklch(0.98 0.005 95);
+  --border: oklch(0.89 0.008 95);
+  --input: oklch(0.875 0.008 95);
+  --ring: oklch(0.45 0.06 166);
+  --success: oklch(0.5 0.095 158);
+  --success-foreground: oklch(0.975 0.008 150);
+  --warning: oklch(0.63 0.125 68);
+  --warning-foreground: oklch(0.24 0.03 68);
+  --info: oklch(0.5 0.08 232);
+  --info-foreground: oklch(0.975 0.006 232);
+  --brass: oklch(0.72 0.09 82);
+  --brass-foreground: oklch(0.255 0.035 82);
+
+  --sidebar: oklch(0.235 0.034 168);
+  --sidebar-foreground: oklch(0.915 0.012 100);
+  --sidebar-muted: oklch(0.7 0.02 160);
+  --sidebar-accent: oklch(0.3 0.038 168);
+  --sidebar-border: oklch(0.33 0.04 168);
+
+  --chart-1: oklch(0.36 0.055 168);
+  --chart-2: oklch(0.72 0.09 82);
+  --chart-3: oklch(0.6 0.055 145);
+  --chart-4: oklch(0.62 0.105 42);
+  --chart-5: oklch(0.52 0.035 225);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply bg-background;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background: oklch(0.72 0.09 82 / 0.35);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .serif-display {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+}
