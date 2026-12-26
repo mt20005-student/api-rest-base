@@ -1,0 +1,5 @@
+{
+  "name": "API REST Base",
+  "description": "Clean-architecture REST API for users, suppliers, supplier types, and purchases migrated from Rust/Axum to Node.js/Express with in-memory storage.",
+  "requestFramePermissions": []
+}

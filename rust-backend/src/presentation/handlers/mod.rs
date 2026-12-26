@@ -1,0 +1,17 @@
+pub mod accion_auditoria_handler;
+pub mod articulo_handler;
+pub mod bitacora_auditoria_handler;
+pub mod categoria_articulo_handler;
+pub mod compra_handler;
+pub mod conteo_fisico_handler;
+pub mod estado_servicio_handler;
+pub mod movimiento_inventario_handler;
+pub mod paquete_handler;
+pub mod proveedor_handler;
+pub mod servicio_funerario_handler;
+pub mod tipo_documento_handler;
+pub mod tipo_movimiento_handler;
+pub mod tipo_proveedor_handler;
+pub mod unidad_medida_handler;
+pub mod user_handler;
+pub mod venta_handler;

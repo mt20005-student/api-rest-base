@@ -1,0 +1,17 @@
+pub mod acciones_auditoria_repository;
+pub mod articulos_repository;
+pub mod bitacora_auditoria_repository;
+pub mod categorias_articulo_repository;
+pub mod compras_repository;
+pub mod conteos_fisicos_repository;
+pub mod estados_servicio_repository;
+pub mod movimientos_inventario_repository;
+pub mod paquetes_repository;
+pub mod proveedores_repository;
+pub mod servicios_funerarios_repository;
+pub mod tipos_documento_repository;
+pub mod tipos_movimiento_repository;
+pub mod tipos_proveedor_repository;
+pub mod unidades_medida_repository;
+pub mod user_repository;
+pub mod ventas_repository;

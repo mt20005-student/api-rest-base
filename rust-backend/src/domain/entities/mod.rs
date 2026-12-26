@@ -1,0 +1,17 @@
+pub mod acciones_auditoria;
+pub mod articulos;
+pub mod bitacora_auditoria;
+pub mod categorias_articulo;
+pub mod compras;
+pub mod conteos_fisicos;
+pub mod estados_servicio;
+pub mod movimientos_inventario;
+pub mod paquetes;
+pub mod proveedores;
+pub mod servicios_funerarios;
+pub mod tipos_documento;
+pub mod tipos_movimiento;
+pub mod tipos_proveedor;
+pub mod unidades_medida;
+pub mod user;
+pub mod ventas;
