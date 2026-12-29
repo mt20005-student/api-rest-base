@@ -1,18 +1,17 @@
 use axum::{
+    Json, Router, middleware,
     routing::{delete, get, patch, post},
-    Json, Router,
 };
 use serde_json::json;
 use tower_http::{cors::CorsLayer, trace::TraceLayer};
 
 use crate::presentation::{
     handlers::{
-        accion_auditoria_handler, articulo_handler, bitacora_auditoria_handler,
-        categoria_articulo_handler, compra_handler, conteo_fisico_handler,
-        estado_servicio_handler, movimiento_inventario_handler, paquete_handler,
-        proveedor_handler, servicio_funerario_handler, tipo_documento_handler,
-        tipo_movimiento_handler, tipo_proveedor_handler, unidad_medida_handler,
-        user_handler, venta_handler,
+        accion_auditoria_handler, articulo_handler, auth_handler, bitacora_auditoria_handler,
+        categoria_articulo_handler, compra_handler, conteo_fisico_handler, estado_servicio_handler,
+        movimiento_inventario_handler, paquete_handler, proveedor_handler,
+        servicio_funerario_handler, tipo_documento_handler, tipo_movimiento_handler,
+        tipo_proveedor_handler, unidad_medida_handler, user_handler, venta_handler,
     },
     state::AppState,
 };
@@ -144,8 +143,7 @@ pub fn create_router(state: AppState) -> Router {
     let proveedor_routes = Router::new()
         .route(
             "/",
-            get(proveedor_handler::listar_proveedores)
-                .post(proveedor_handler::crear_proveedor),
+            get(proveedor_handler::listar_proveedores).post(proveedor_handler::crear_proveedor),
         )
         .route(
             "/{id}",
@@ -163,15 +161,24 @@ pub fn create_router(state: AppState) -> Router {
             "/",
             get(articulo_handler::listar_articulos).post(articulo_handler::crear_articulo),
         )
-        .route("/resumen-existencias", get(articulo_handler::resumen_existencias))
-        .route("/alertas-stock-bajo", get(articulo_handler::alertas_stock_bajo))
+        .route(
+            "/resumen-existencias",
+            get(articulo_handler::resumen_existencias),
+        )
+        .route(
+            "/alertas-stock-bajo",
+            get(articulo_handler::alertas_stock_bajo),
+        )
         .route(
             "/{id}",
             get(articulo_handler::obtener_articulo)
                 .patch(articulo_handler::actualizar_articulo)
                 .delete(articulo_handler::eliminar_articulo),
         )
-        .route("/{id}/desactivar", patch(articulo_handler::desactivar_articulo));
+        .route(
+            "/{id}/desactivar",
+            patch(articulo_handler::desactivar_articulo),
+        );
 
     let paquete_routes = Router::new()
         .route(
@@ -184,8 +191,14 @@ pub fn create_router(state: AppState) -> Router {
                 .patch(paquete_handler::actualizar_paquete)
                 .delete(paquete_handler::eliminar_paquete),
         )
-        .route("/{id}/desactivar", patch(paquete_handler::desactivar_paquete))
-        .route("/{id}/detalles", post(paquete_handler::agregar_detalle_paquete))
+        .route(
+            "/{id}/desactivar",
+            patch(paquete_handler::desactivar_paquete),
+        )
+        .route(
+            "/{id}/detalles",
+            post(paquete_handler::agregar_detalle_paquete),
+        )
         .route(
             "/{id}/detalles/{detalle_id}",
             delete(paquete_handler::eliminar_detalle_paquete),
@@ -254,7 +267,10 @@ pub fn create_router(state: AppState) -> Router {
             get(movimiento_inventario_handler::listar_movimientos)
                 .post(movimiento_inventario_handler::crear_movimiento),
         )
-        .route("/{id}", get(movimiento_inventario_handler::obtener_movimiento))
+        .route(
+            "/{id}",
+            get(movimiento_inventario_handler::obtener_movimiento),
+        )
         .route(
             "/articulo/{articulo_id}",
             get(movimiento_inventario_handler::listar_kardex_articulo),
@@ -285,7 +301,18 @@ pub fn create_router(state: AppState) -> Router {
         .nest("/ventas", venta_routes)
         .nest("/conteos_fisicos", conteo_fisico_routes)
         .nest("/movimientos_inventario", movimiento_routes)
-        .nest("/bitacora_auditoria", bitacora_routes);
+        .nest("/bitacora_auditoria", bitacora_routes)
+        .route("/auth/me", get(auth_handler::me));
+
+    let protected_api_v1 = api_v1.route_layer(middleware::from_fn_with_state(
+        state.clone(),
+        crate::presentation::auth_middleware::require_auth,
+    ));
+
+    let api_v1 = Router::new()
+        .merge(protected_api_v1)
+        .route("/auth/login", post(auth_handler::login))
+        .route("/auth/bootstrap", post(auth_handler::bootstrap));
 
     Router::new()
         .route("/health", get(|| async { Json(json!({"status": "ok"})) }))

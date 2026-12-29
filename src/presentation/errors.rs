@@ -1,7 +1,7 @@
 use axum::{
+    Json,
     http::StatusCode,
     response::{IntoResponse, Response},
-    Json,
 };
 use serde_json::json;
 
@@ -14,6 +14,7 @@ impl IntoResponse for DomainError {
             DomainError::Validation(msg) => (StatusCode::BAD_REQUEST, msg),
             DomainError::Conflicto(msg) => (StatusCode::CONFLICT, msg),
             DomainError::DatabaseError(msg) => (StatusCode::INTERNAL_SERVER_ERROR, msg),
+            DomainError::Unauthorized(msg) => (StatusCode::UNAUTHORIZED, msg),
         };
 
         (status, Json(json!({ "error": message }))).into_response()

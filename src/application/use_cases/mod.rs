@@ -1,5 +1,6 @@
 pub mod accion_auditoria_use_case;
 pub mod articulo_use_case;
+pub mod auth_use_case;
 pub mod bitacora_auditoria_use_case;
 pub mod categoria_articulo_use_case;
 pub mod compra_use_case;
@@ -49,7 +50,11 @@ pub fn normalizar_codigo(codigo: &str, max_len: usize) -> Result<String, DomainE
     Ok(codigo)
 }
 
-pub fn normalizar_nombre(nombre: &str, min_len: usize, max_len: usize) -> Result<String, DomainError> {
+pub fn normalizar_nombre(
+    nombre: &str,
+    min_len: usize,
+    max_len: usize,
+) -> Result<String, DomainError> {
     let nombre = nombre.split_whitespace().collect::<Vec<_>>().join(" ");
     if nombre.is_empty() {
         return Err(DomainError::Validation("El nombre es obligatorio".into()));
@@ -67,8 +72,14 @@ pub fn normalizar_nombre(nombre: &str, min_len: usize, max_len: usize) -> Result
     Ok(nombre)
 }
 
-pub fn normalizar_texto_opcional(texto: Option<String>, max_len: usize, campo: &str) -> Result<Option<String>, DomainError> {
-    let texto = texto.map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+pub fn normalizar_texto_opcional(
+    texto: Option<String>,
+    max_len: usize,
+    campo: &str,
+) -> Result<Option<String>, DomainError> {
+    let texto = texto
+        .map(|t| t.trim().to_string())
+        .filter(|t| !t.is_empty());
     if let Some(ref val) = texto {
         if val.chars().count() > max_len {
             return Err(DomainError::Validation(format!(

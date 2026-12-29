@@ -1,5 +1,6 @@
 pub mod acciones_auditoria_repository;
 pub mod articulos_repository;
+pub mod auth_repository;
 pub mod bitacora_auditoria_repository;
 pub mod categorias_articulo_repository;
 pub mod compras_repository;

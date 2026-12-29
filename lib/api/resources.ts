@@ -138,6 +138,14 @@ export const bitacoraApi = {
     apiFetch<T.BitacoraAuditoria>("/bitacora_auditoria", { method: "POST", body: input }),
 };
 
+/* -------------------------------- Autenticación ---------------------------- */
+
+export const authApi = {
+  login: (email: string, password: string) =>
+    apiFetch<T.AuthSession>("/auth/login", { method: "POST", body: { email, password } }),
+  me: () => apiFetch<T.AuthUser>("/auth/me"),
+};
+
 /* --------------------------------- Salud ----------------------------------- */
 
 export const healthApi = {

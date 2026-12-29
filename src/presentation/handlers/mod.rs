@@ -1,5 +1,6 @@
 pub mod accion_auditoria_handler;
 pub mod articulo_handler;
+pub mod auth_handler;
 pub mod bitacora_auditoria_handler;
 pub mod categoria_articulo_handler;
 pub mod compra_handler;

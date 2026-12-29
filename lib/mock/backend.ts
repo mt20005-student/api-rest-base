@@ -2071,6 +2071,26 @@ export async function handleMockRequest(
       return jsonOk({ status: "ok", backend: "demo" });
     }
 
+    if (resource === "auth") {
+      if (rest.length === 1 && rest[0] === "login" && upperMethod === "POST") {
+        const email = requireString(payload.email, "El correo", 254).trim().toLowerCase();
+        const password = requireString(payload.password, "La contraseña", 128);
+        if (!email.includes("@") || password.length < 8) {
+          throw new MockError(401, "Correo o contraseña incorrectos");
+        }
+        return jsonOk({
+          access_token: "demo-session-token",
+          token_type: "Bearer",
+          expires_at: Math.floor(Date.now() / 1000) + 3600,
+          user: { id: 1, nombre: "Usuario de demostración", email },
+        });
+      }
+      if (rest.length === 1 && rest[0] === "me" && upperMethod === "GET") {
+        return jsonOk({ id: 1, nombre: "Usuario de demostración", email: "demo@funeraria.local" });
+      }
+      throw new MockError(404, "Ruta de autenticación no encontrada");
+    }
+
     if (resource === "users") {
       return handleUsers(db, upperMethod, rest, payload);
     }

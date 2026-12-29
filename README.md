@@ -35,15 +35,23 @@ El navegador siempre llama a `/api/v1/...`. Existen tres modos de funcionamiento
 
 ### Ejecutar el backend Rust y el frontend juntos
 
-```bash
-# 1) Backend Rust (requiere PostgreSQL con base.sql aplicado)
-#    El backend usa 3000 por defecto, igual que Next; elige otro puerto para el API.
-SERVER_PORT=8080 DATABASE_URL=postgres://usuario:clave@localhost:5432/funeraria cargo run
+1. Si no tienes `.env`, cópialo desde `.env.example`. Si ya existe, consérvalo y añade/configura `JWT_SECRET` y `AUTH_BOOTSTRAP_KEY` con valores aleatorios diferentes (además de `DATABASE_URL`). `JWT_SECRET` debe tener al menos 32 bytes.
+2. En una base nueva, aplica `base.sql`. Si ya existe la base del proyecto, aplica solo la migración:
+   ```bash
+   psql "$DATABASE_URL" -f migrations/0001_usuarios_acceso.sql
+   ```
+3. Inicia el backend: `cargo run` (configurado en puerto 5000 por el ejemplo).
+4. Crea la primera cuenta una sola vez. Con las variables cargadas en la terminal, por ejemplo `set -a; source .env; set +a`:
+   ```bash
+   curl -X POST http://localhost:5000/api/v1/auth/bootstrap \
+     -H "Content-Type: application/json" \
+     -H "X-Bootstrap-Key: $AUTH_BOOTSTRAP_KEY" \
+     -d '{"nombre":"Administrador","email":"admin@funeraria.local","password":"CambiarEstaClave123!"}'
+   ```
+   El bootstrap solo crea la cuenta si la tabla aún está vacía. Después de crearla, elimina `AUTH_BOOTSTRAP_KEY` del entorno y guarda la contraseña en un gestor seguro.
+5. En otra terminal, inicia Next: `npm install && RUST_API_URL=http://localhost:5000 npm run dev` (`http://localhost:3000`). Ingresa en `/login` con la cuenta creada.
 
-# 2) Frontend
-npm install
-RUST_API_URL=http://localhost:8080 npm run dev   # http://localhost:3000
-```
+En modo demostración (sin `RUST_API_URL` ni `NEXT_PUBLIC_API_URL`), el login acepta cualquier correo válido y contraseña de 8 o más caracteres; ese modo usa datos en memoria y **no es autenticación real**.
 
 ## Endpoints consumidos
 
@@ -52,6 +60,7 @@ Base: `/api/v1`
 | Módulo | Endpoints | Vista |
 | --- | --- | --- |
 | Salud | `GET /health` | Indicador de conexión en la barra lateral |
+| Autenticación | `POST /auth/bootstrap` (solo primera cuenta, requiere `X-Bootstrap-Key`), `POST /auth/login`, `GET /auth/me` | `/login`; sesión JWT compartida por el cliente API |
 | Catálogos | `tipos_proveedor`, `categorias_articulo`, `unidades_medida`, `tipos_documento`, `estados_servicio`, `tipos_movimiento`, `acciones_auditoria`: `GET /`, `POST /`, `GET/PATCH/DELETE /{id}`, `PATCH /{id}/desactivar` | `/catalogos` |
 | Proveedores | CRUD + `PATCH /{id}/desactivar` | `/proveedores` |
 | Artículos | CRUD + `PATCH /{id}/desactivar` + `GET /resumen-existencias` + `GET /alertas-stock-bajo` | `/articulos`, panel |
@@ -65,7 +74,8 @@ Base: `/api/v1`
 
 Notas del contrato:
 - Los `Decimal` de Rust viajan como **string** (`"1250.00"`). El frontend los tipa como `string`, los envía como string y los formatea con `lib/format.ts`.
-- Los errores de dominio llegan como `{ "error": "mensaje" }` con códigos 400/404/409/500; `ApiError` expone `message` y `status`, y las mutaciones lo muestran con un toast.
+- Los errores de dominio llegan como `{ "error": "mensaje" }` con códigos 400/401/404/409/500; `ApiError` expone `message` y `status`, y las mutaciones lo muestran con un toast.
+- Login devuelve `access_token`, `token_type`, `expires_at` y `user`. El cliente adjunta `Authorization: Bearer <JWT>` en las solicitudes; `/health`, `/auth/login` y `/auth/bootstrap` son públicos, el resto de `/api/v1` requiere token válido.
 - Las fechas de documento son `YYYY-MM-DD` y los timestamps RFC 3339.
 
 ## Estructura del proyecto
@@ -112,4 +122,4 @@ npm run typecheck  # tsc --noEmit
 
 ## Seguridad
 
-`next.config.ts` agrega cabeceras base (`X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security` en producción, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy`). El API Rust actual no incluye autenticación; cuando se agregue, el proxy reenvía la cabecera `Authorization` y el frontend puede incorporar el flujo de sesión sin cambiar la capa de recursos.
+`next.config.ts` agrega cabeceras base (`X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security` en producción, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy`). El backend almacena contraseñas con Argon2id y firma JWT HS256; usa expiración corta configurable (`JWT_EXPIRATION_SECONDS`) y verifica que la cuenta siga activa en PostgreSQL. El proxy Next reenvía `Authorization` al backend. El frontend conserva el token y su vencimiento en `localStorage`, por lo que la sesión se comparte entre pestañas y sobrevive al cierre del navegador hasta que el JWT expire o el usuario cierre sesión. Para producción, sirve siempre sobre HTTPS y considera una cookie `HttpOnly`, `Secure`, `SameSite` en el BFF para mitigar exposición del token ante XSS. No publiques `JWT_SECRET` ni `AUTH_BOOTSTRAP_KEY` y desactiva/retira esta última tras el primer alta.

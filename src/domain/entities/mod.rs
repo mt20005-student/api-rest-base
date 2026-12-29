@@ -1,5 +1,6 @@
 pub mod acciones_auditoria;
 pub mod articulos;
+pub mod auth_user;
 pub mod bitacora_auditoria;
 pub mod categorias_articulo;
 pub mod compras;

@@ -19,3 +19,6 @@ postgres = "0.19"
 sqlx = { version = "0.8.6", features = ["runtime-tokio-rustls", "postgres", "chrono", "rust_decimal"] }
 rust_decimal = { version = "1", features = ["serde", "db-postgres"] }
 chrono = { version = "0.4", features = ["serde"] }
+argon2 = "0.5"
+password-hash = { version = "0.5", features = ["getrandom"] }
+jsonwebtoken = "9"

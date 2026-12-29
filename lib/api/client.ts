@@ -45,6 +45,19 @@ function buildUrl(path: string, query?: Record<string, QueryValue>) {
   return `${API_BASE_URL}${normalizedPath}${qs ? `?${qs}` : ""}`;
 }
 
+export const AUTH_TOKEN_KEY = "funeraria.access_token";
+export const AUTH_EXPIRATION_KEY = "funeraria.access_token_expires_at";
+export const AUTH_USER_KEY = "funeraria.auth_user";
+
+function getSessionToken() {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(AUTH_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
 function extractErrorMessage(data: unknown, fallback: string) {
   if (typeof data === "string" && data.trim()) return data;
   if (data && typeof data === "object") {
@@ -64,6 +77,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
 
   try {
+    const token = getSessionToken();
     const response = await fetch(buildUrl(path, query), {
       ...rest,
       cache: "no-store",
@@ -71,6 +85,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
       headers: {
         Accept: "application/json",
         ...(hasJsonBody && !isFormData ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers,
       },
       body: hasJsonBody ? (isFormData ? (body as FormData) : JSON.stringify(body)) : undefined,
@@ -91,6 +106,9 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     }
 
     if (!response.ok) {
+      if (response.status === 401 && typeof window !== "undefined") {
+        window.dispatchEvent(new Event("auth:unauthorized"));
+      }
       throw new ApiError(
         extractErrorMessage(data, `Error ${response.status} al comunicarse con el API`),
         response.status,

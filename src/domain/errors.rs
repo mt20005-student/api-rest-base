@@ -6,6 +6,7 @@ pub enum DomainError {
     Validation(String),
     Conflicto(String),
     DatabaseError(String),
+    Unauthorized(String),
 }
 
 impl fmt::Display for DomainError {
@@ -15,6 +16,7 @@ impl fmt::Display for DomainError {
             DomainError::Validation(msg) => write!(f, "{msg}"),
             DomainError::Conflicto(msg) => write!(f, "{msg}"),
             DomainError::DatabaseError(msg) => write!(f, "{msg}"),
+            DomainError::Unauthorized(msg) => write!(f, "{msg}"),
         }
     }
 }

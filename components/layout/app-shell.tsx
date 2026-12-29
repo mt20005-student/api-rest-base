@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { MenuIcon, RefreshCwIcon } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOutIcon, MenuIcon, RefreshCwIcon } from "lucide-react";
+import { useAuth } from "@/components/auth/auth-provider";
+import type { AuthUser } from "@/lib/api/types";
 import { API_BASE_URL } from "@/lib/api/client";
 import { healthApi, queryKeys } from "@/lib/api/resources";
 import { useApiQuery } from "@/lib/hooks/use-api";
@@ -71,9 +73,13 @@ function ApiStatusPanel() {
 
 function SidebarContent({
   pathname,
+  user,
+  onLogout,
   onNavigate,
 }: {
   pathname: string;
+  user: AuthUser;
+  onLogout: () => void;
   onNavigate?: () => void;
 }) {
   return (
@@ -131,7 +137,27 @@ function SidebarContent({
           ))}
         </div>
       </nav>
-      <div className="px-4 pb-5 pt-2">
+      <div className="space-y-3 px-4 pb-5 pt-2">
+        <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-sidebar-border px-3 py-2.5">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-sidebar-foreground">{user.nombre}</p>
+            <p className="truncate text-[10px] text-sidebar-muted">{user.email}</p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+            onClick={() => {
+              onLogout();
+              onNavigate?.();
+            }}
+            className="shrink-0 text-sidebar-muted hover:text-sidebar-foreground"
+          >
+            <LogOutIcon className="size-4" />
+          </Button>
+        </div>
         <ApiStatusPanel />
       </div>
     </div>
@@ -140,12 +166,27 @@ function SidebarContent({
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, isReady, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    if (isReady && !user) router.replace("/login");
+  }, [isReady, user, router]);
+
+  if (!isReady || !user) {
+    return <div className="min-h-dvh bg-background" aria-label="Verificando sesión" />;
+  }
+
+  function handleLogout() {
+    logout();
+    router.replace("/login");
+  }
 
   return (
     <div className="flex min-h-dvh">
       <aside className="sticky top-0 hidden h-dvh w-[268px] shrink-0 border-r border-sidebar-border lg:block">
-        <SidebarContent pathname={pathname} />
+        <SidebarContent pathname={pathname} user={user} onLogout={handleLogout} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -164,7 +205,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SheetDescription className="sr-only">
                 Módulos del sistema de gestión funeraria
               </SheetDescription>
-              <SidebarContent pathname={pathname} onNavigate={() => setMobileOpen(false)} />
+              <SidebarContent
+                pathname={pathname}
+                user={user}
+                onLogout={handleLogout}
+                onNavigate={() => setMobileOpen(false)}
+              />
             </SheetContent>
           </Sheet>
           <Link href="/" className="font-serif text-lg tracking-tight text-foreground">

@@ -2,6 +2,7 @@
 
 import { SWRConfig } from "swr";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/components/auth/auth-provider";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -11,7 +12,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
         shouldRetryOnError: false,
       }}
     >
-      <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+      <AuthProvider>
+        <TooltipProvider delayDuration={200}>{children}</TooltipProvider>
+      </AuthProvider>
     </SWRConfig>
   );
 }

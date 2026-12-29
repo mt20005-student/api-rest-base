@@ -378,6 +378,19 @@ export interface NuevaBitacoraInput {
   datos_nuevos?: unknown | null;
 }
 
+export interface AuthUser {
+  id: number;
+  nombre: string;
+  email: string;
+}
+
+export interface AuthSession {
+  access_token: string;
+  token_type: "Bearer";
+  expires_at: number;
+  user: AuthUser;
+}
+
 export interface HealthResponse {
   status: string;
   /** Presente cuando responde el backend de demostración del frontend. */

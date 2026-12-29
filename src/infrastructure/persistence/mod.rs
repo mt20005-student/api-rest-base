@@ -1,5 +1,6 @@
 pub mod accion_auditoria_crud;
 pub mod articulo_crud;
+pub mod auth_repository_pg;
 pub mod bitacora_auditoria_crud;
 pub mod categoria_articulo_crud;
 pub mod compra_crud;
